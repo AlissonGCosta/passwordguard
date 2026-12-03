@@ -2,11 +2,9 @@ package br.costa.passwordguard.entity;
 
 import br.costa.passwordguard.entity.userenum.UserEnum;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,6 +14,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class UserEntity {
 
     @Id
@@ -33,6 +32,12 @@ public class UserEntity {
 
     @Column(nullable = false, name = "user_role")
     private UserEnum userRole;
+
+    @Column(nullable = false, name = "created_at")
+    private Instant createdAt;
+
+    @Column(nullable = false, name = "updated_at")
+    private Instant updatedAt;
 
     @OneToMany(mappedBy = "userEntity")
     private List<PasswordEntity> passwordEntity = new ArrayList<>();

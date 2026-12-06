@@ -1,19 +1,23 @@
 package br.costa.passwordguard.service;
 
-import br.costa.passwordguard.config.PasswordConfig;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
 public class PasswordEncript {
 
-    private final PasswordConfig passwordConfig;
+    private final PasswordEncoder passwordEncoder;
 
     public String PasswordEncript(String password) {
 
 
-        return passwordConfig.passwordEncoder().encode(password);
+        return passwordEncoder.encode(password);
     }
+
+    public boolean matches(String rawPassword, String encodedPassword) {
+        return passwordEncoder.matches(rawPassword, encodedPassword);
+    }
+
 }

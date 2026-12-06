@@ -1,6 +1,5 @@
 package br.costa.passwordguard.service;
 
-import br.costa.passwordguard.dto.request.PasswordRequestDto;
 import br.costa.passwordguard.dto.request.UserRequestDto;
 import br.costa.passwordguard.dto.response.UserResponse;
 import br.costa.passwordguard.entity.UserEntity;
@@ -12,24 +11,36 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @RequiredArgsConstructor
 @Service
 public class UserService {
+
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final PasswordEncript passwordEncript;
+    private final ValidateUser validateUser;
+
+    @Transactional(readOnly = true)
+    public List<UserResponse> findAll() {
+        return userRepository.findAll().stream()
+                .map(userMapper::entityToResponse)
+                .toList();
+    }
 
     @Transactional
     public UserResponse createUser(UserRequestDto dto) {
 
-        if(!dto.confirmPassword().equals(dto.password())) {
-            throw new RuntimeException("Passwords don't match");
-        }
+        validateUser.validateUser(dto);
 
-        UserEntity user = userMapper.dtoToUserEntity(dto);
+        String passwordEncripted = passwordEncript.PasswordEncript(dto.password());
+
+        UserEntity user = userMapper.dtoToUserEntity(dto, passwordEncripted);
 
         userRepository.save(user);
 
-        return userMapper.responseCreate(user);
+        return userMapper.entityToResponse(user);
     }
 
 }

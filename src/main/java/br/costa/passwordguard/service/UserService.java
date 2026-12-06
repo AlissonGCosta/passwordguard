@@ -1,5 +1,7 @@
 package br.costa.passwordguard.service;
 
+import br.costa.passwordguard.dto.request.UpdateUserPasswordRequestDto;
+import br.costa.passwordguard.dto.request.UpdateUserRequestDto;
 import br.costa.passwordguard.dto.request.UserRequestDto;
 import br.costa.passwordguard.dto.response.UserResponse;
 import br.costa.passwordguard.entity.UserEntity;
@@ -11,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 
 @RequiredArgsConstructor
@@ -41,6 +44,55 @@ public class UserService {
         userRepository.save(user);
 
         return userMapper.entityToResponse(user);
+    }
+
+    @Transactional(readOnly = true)
+    public UserResponse findById(int id) {
+
+        return userMapper.entityToResponse(userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found!"))
+        );
+    }
+
+    @Transactional
+    public UserResponse updateUser(int id, UpdateUserRequestDto dto) {
+
+       UserEntity newUser = userRepository.findById(id).orElseThrow
+                (() -> new RuntimeException("User not found!"));
+
+        validateUser.validateUserUpdate(dto, id);
+
+        newUser.setFullName(dto.fullName());
+        newUser.setEmail(dto.email());
+        newUser.setUpdatedAt(Instant.now());
+
+        userRepository.save(newUser);
+
+        return userMapper.entityToResponse(newUser);
+
+    }
+
+    @Transactional
+    public void deleteUser(int id) {
+        if(!userRepository.existsById(id)){
+            throw new RuntimeException("User not found!");
+        }
+
+        userRepository.deleteById(id);
+    }
+
+    @Transactional
+    public void updateUserPassword(int id, UpdateUserPasswordRequestDto dto) {
+        UserEntity user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found!"));
+
+        validateUser.validateUserPasswordUpdate(dto, user);
+
+        String passwordEncripted = passwordEncript.PasswordEncript(dto.newPassword());
+        user.setPassword(passwordEncripted);
+        user.setUpdatedAt(Instant.now());
+
+        userRepository.save(user);
     }
 
 }

@@ -15,9 +15,10 @@ import java.time.Instant;
 @RequiredArgsConstructor
 public class UserMapper {
 
-    private final PasswordConfig passwordConfig;
 
-    public UserResponse responseCreate(UserEntity user) {
+
+
+    public UserResponse entityToResponse(UserEntity user) {
         return new UserResponse(
                 user.getId(),
                 user.getFullName(),
@@ -25,11 +26,12 @@ public class UserMapper {
                 user.getUserRole()
         );
     }
-    public UserEntity dtoToUserEntity(UserRequestDto dto) {
+
+    public UserEntity dtoToUserEntity(UserRequestDto dto, String password) {
         return UserEntity.builder()
                 .fullName(dto.fullName())
                 .email(dto.email())
-                .password(passwordConfig.passwordEncoder().encode(dto.password()))
+                .password(password)
                 .userRole(UserEnum.USER)
                 .createdAt(Instant.now())
                 .updatedAt(Instant.now())

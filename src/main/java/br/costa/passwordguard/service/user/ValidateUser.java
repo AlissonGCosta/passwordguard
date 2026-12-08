@@ -1,4 +1,4 @@
-package br.costa.passwordguard.service;
+package br.costa.passwordguard.service.user;
 
 import br.costa.passwordguard.dto.request.UpdateUserPasswordRequestDto;
 import br.costa.passwordguard.dto.request.UpdateUserRequestDto;

@@ -1,4 +1,4 @@
-package br.costa.passwordguard.service;
+package br.costa.passwordguard.service.user;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import lombok.RequiredArgsConstructor;

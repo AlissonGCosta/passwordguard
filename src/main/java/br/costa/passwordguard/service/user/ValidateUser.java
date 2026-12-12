@@ -4,6 +4,10 @@ import br.costa.passwordguard.dto.request.UpdateUserPasswordRequestDto;
 import br.costa.passwordguard.dto.request.UpdateUserRequestDto;
 import br.costa.passwordguard.dto.request.UserRequestDto;
 import br.costa.passwordguard.entity.UserEntity;
+import br.costa.passwordguard.exception.EmailAlreadyExistsException;
+import br.costa.passwordguard.exception.InvalidCurrentPasswordException;
+import br.costa.passwordguard.exception.PasswordMismatchException;
+import br.costa.passwordguard.exception.ResourceNotFoundException;
 import br.costa.passwordguard.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -18,11 +22,11 @@ public class ValidateUser {
     public void validateUser(UserRequestDto dto) {
 
         if(!dto.confirmPassword().equals(dto.password())) {
-            throw new RuntimeException("Passwords don't match");
+            throw new PasswordMismatchException();
         }
 
         if(userRepository.existsByEmail(dto.email())){
-            throw new RuntimeException("Email already exists");
+            throw new EmailAlreadyExistsException();
         }
 
 
@@ -32,22 +36,22 @@ public class ValidateUser {
     public void validateUserUpdate(UpdateUserRequestDto dto, Integer id) {
 
         UserEntity userEntity = userRepository.findById(id)
-                .orElseThrow(()-> new RuntimeException("User not found!"));
+                .orElseThrow(()-> new ResourceNotFoundException("User"));
 
         if(!dto.email().equals(userEntity.getEmail())){
             if(userRepository.existsByEmail(dto.email())){
-                throw new RuntimeException("Email already exists");
+                throw new EmailAlreadyExistsException();
             }
         }
     }
 
     public void validateUserPasswordUpdate(UpdateUserPasswordRequestDto dto, UserEntity user) {
         if (!dto.newPassword().equals(dto.confirmPassword())) {
-            throw new RuntimeException("New password and confirmation don't match.");
+            throw new PasswordMismatchException();
         }
 
         if (!passwordEncript.matches(dto.currentPassword(), user.getPassword())) {
-            throw new RuntimeException("Current password is incorrect.");
+            throw new InvalidCurrentPasswordException();
         }
     }
 

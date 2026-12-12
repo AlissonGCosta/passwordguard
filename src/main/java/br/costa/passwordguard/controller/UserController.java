@@ -42,13 +42,13 @@ public class UserController {
 
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public UserResponse findById(@RequestParam Integer id) {
+    public UserResponse findById(@PathVariable Integer id) {
         return userService.findById(id);
     }
 
     @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public UserResponse updateUser(@PathVariable Integer id, @RequestBody UpdateUserRequestDto dto) {
+    public UserResponse updateUser(@PathVariable Integer id, @RequestBody @Validated UpdateUserRequestDto dto) {
         return userService.updateUser(id, dto);
     }
 

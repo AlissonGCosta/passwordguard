@@ -5,7 +5,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -14,7 +13,9 @@ import org.springframework.security.web.SecurityFilterChain;
 public class H2SecurityConfig {
 
     @Bean
-    public SecurityFilterChain devSecurityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain devSecurityFilterChain(
+            HttpSecurity http, ApiSecurityErrorHandler errorHandler
+    ) throws Exception {
         var h2Console = PathRequest.toH2Console();
 
         http
@@ -24,10 +25,14 @@ public class H2SecurityConfig {
                         .anyRequest().permitAll())
                 .csrf(csrf ->
                         csrf.ignoringRequestMatchers(h2Console)
-                            .ignoringRequestMatchers("/v1/users/register"))
+                            .ignoringRequestMatchers("/v1/users/register")
+                                .ignoringRequestMatchers("/v1/passwords/**"))
                 .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.sameOrigin()))
-                .formLogin(Customizer.withDefaults())
-                .httpBasic(Customizer.withDefaults());
+                .exceptionHandling(exceptions -> exceptions
+                        .authenticationEntryPoint(errorHandler)
+                        .accessDeniedHandler(errorHandler))
+                .formLogin(formLogin -> formLogin.failureHandler(errorHandler))
+                .httpBasic(httpBasic -> httpBasic.authenticationEntryPoint(errorHandler));
 
         return http.build();
     }

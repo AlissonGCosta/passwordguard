@@ -5,6 +5,9 @@ import br.costa.passwordguard.dto.request.UpdateUserRequestDto;
 import br.costa.passwordguard.dto.request.UserRequestDto;
 import br.costa.passwordguard.dto.response.UserResponse;
 import br.costa.passwordguard.entity.UserEntity;
+import br.costa.passwordguard.exception.ResourceNotFoundException;
+import br.costa.passwordguard.exception.UserHasPasswordsException;
+import br.costa.passwordguard.repository.PasswordRepository;
 import br.costa.passwordguard.mapper.UserMapper;
 import br.costa.passwordguard.repository.UserRepository;
 
@@ -21,6 +24,7 @@ import java.util.List;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final PasswordRepository passwordRepository;
     private final UserMapper userMapper;
     private final PasswordEncript passwordEncript;
     private final ValidateUser validateUser;
@@ -50,7 +54,7 @@ public class UserService {
     public UserResponse findById(int id) {
 
         return userMapper.entityToResponse(userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found!"))
+                .orElseThrow(() -> new ResourceNotFoundException("User"))
         );
     }
 
@@ -58,7 +62,7 @@ public class UserService {
     public UserResponse updateUser(int id, UpdateUserRequestDto dto) {
 
        UserEntity newUser = userRepository.findById(id).orElseThrow
-                (() -> new RuntimeException("User not found!"));
+                (() -> new ResourceNotFoundException("User"));
 
         validateUser.validateUserUpdate(dto, id);
 
@@ -75,7 +79,11 @@ public class UserService {
     @Transactional
     public void deleteUser(int id) {
         if(!userRepository.existsById(id)){
-            throw new RuntimeException("User not found!");
+            throw new ResourceNotFoundException("User");
+        }
+
+        if (passwordRepository.existsByUserEntity_Id(id)) {
+            throw new UserHasPasswordsException();
         }
 
         userRepository.deleteById(id);
@@ -84,7 +92,7 @@ public class UserService {
     @Transactional
     public void updateUserPassword(int id, UpdateUserPasswordRequestDto dto) {
         UserEntity user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found!"));
+                .orElseThrow(() -> new ResourceNotFoundException("User"));
 
         validateUser.validateUserPasswordUpdate(dto, user);
 

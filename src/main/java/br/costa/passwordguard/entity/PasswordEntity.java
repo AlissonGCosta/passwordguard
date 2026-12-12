@@ -22,7 +22,7 @@ public class PasswordEntity {
     @Column
     private String observation;
 
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String password;
 
     @ManyToOne

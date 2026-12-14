@@ -1,8 +1,9 @@
-package br.costa.passwordguard.security.servic.auth;
+package br.costa.passwordguard.security.service.auth;
 
 import br.costa.passwordguard.entity.UserEntity;
 import br.costa.passwordguard.exception.ResourceNotFoundException;
 import br.costa.passwordguard.repository.UserRepository;
+import br.costa.passwordguard.security.service.model.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -25,9 +26,6 @@ public class CustomDetailsService implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with username: " + username));
 
 
-        return User.withUsername(user.getEmail())
-                .password(user.getPassword())
-                .roles(user.getUserRole().name())
-                .build();
+        return new CustomUserDetails(user);
     }
 }

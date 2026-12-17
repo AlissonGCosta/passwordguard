@@ -54,6 +54,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return respond(HttpStatus.BAD_REQUEST, exception.getMessage(), "PASSWORDS_DO_NOT_MATCH", request);
     }
 
+    @ExceptionHandler(PasswordTooLongException.class)
+    public ResponseEntity<Object> handlePasswordTooLong(
+            PasswordTooLongException exception, WebRequest request
+    ) {
+        return respond(HttpStatus.BAD_REQUEST, exception.getMessage(), "PASSWORD_TOO_LONG", request);
+    }
+
     @ExceptionHandler(InvalidCurrentPasswordException.class)
     public ResponseEntity<Object> handleInvalidCurrentPassword(
             InvalidCurrentPasswordException exception, WebRequest request

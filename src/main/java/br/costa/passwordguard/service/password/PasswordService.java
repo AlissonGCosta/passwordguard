@@ -59,6 +59,8 @@ public class PasswordService {
             throw new ResourceNotFoundException("User");
         }
 
+
+
         PasswordEntity password = passwordRepository.findByIdAndUserEntity_Id(passwordId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Password"));
 

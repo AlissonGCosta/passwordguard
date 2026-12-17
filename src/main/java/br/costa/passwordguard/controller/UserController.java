@@ -7,6 +7,8 @@ import br.costa.passwordguard.dto.response.UserResponse;
 import br.costa.passwordguard.service.user.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,9 +22,10 @@ public class UserController {
 
     private final UserService userService;
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteUser(@PathVariable Integer id) {
+    public void deleteUser(@AuthenticationPrincipal Jwt jwt) {
+        Integer id = Integer.valueOf(jwt.getSubject());
 
         userService.deleteUser(id);
 
@@ -46,16 +49,22 @@ public class UserController {
         return userService.findById(id);
     }
 
-    @PutMapping("/{id}")
+    @PutMapping
     @ResponseStatus(HttpStatus.OK)
-    public UserResponse updateUser(@PathVariable Integer id, @RequestBody @Validated UpdateUserRequestDto dto) {
+    public UserResponse updateUser(@AuthenticationPrincipal Jwt jwt, @RequestBody @Validated UpdateUserRequestDto dto) {
+
+        Integer id = Integer.valueOf(jwt.getSubject());
+
         return userService.updateUser(id, dto);
     }
 
-    @PatchMapping("/{id}/password")
+    @PatchMapping("/password")
     @ResponseStatus(HttpStatus.OK)
-    public void updateUserPassword(@PathVariable Integer id,
+    public void updateUserPassword(@AuthenticationPrincipal Jwt jwt,
                                    @RequestBody @Validated UpdateUserPasswordRequestDto dto) {
+
+        Integer id = Integer.valueOf(jwt.getSubject());
+
         userService.updateUserPassword(id, dto);
     }
 

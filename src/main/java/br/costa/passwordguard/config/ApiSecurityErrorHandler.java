@@ -10,6 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
@@ -28,16 +29,31 @@ public class ApiSecurityErrorHandler implements
     private final JsonMapper jsonMapper;
 
     @Override
-    public void commence(HttpServletRequest request, HttpServletResponse response,
+    public void commence(HttpServletRequest request,
+                         HttpServletResponse response,
                          AuthenticationException exception) throws IOException {
-        response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Basic realm=\"passwordguard\"");
-        if (exception instanceof InsufficientAuthenticationException) {
-            writeProblem(request, response, HttpStatus.UNAUTHORIZED,
-                    "Authentication is required.", "AUTHENTICATION_REQUIRED");
-        } else {
-            writeProblem(request, response, HttpStatus.UNAUTHORIZED,
-                    "Invalid authentication credentials.", "INVALID_CREDENTIALS");
+        if(response.isCommitted()){
+            return;
         }
+
+        var entreyPoint = new BearerTokenAuthenticationEntryPoint();
+        entreyPoint.setRealmName("passwordguard");
+        entreyPoint.commence(request, response, exception);
+
+        HttpStatus status = HttpStatus.valueOf(response.getStatus());
+
+        if(status == HttpStatus.BAD_REQUEST){
+            writeProblem(request, response, status, "Authentication request is malformed.", "INVALID_AUTHENTICATION_REQUEST");
+        } else if (exception instanceof InsufficientAuthenticationException) {
+        writeProblem(request, response, status,
+                "Authentication is required.",
+                "AUTHENTICATION_REQUIRED");
+        } else {
+        writeProblem(request, response, status,
+                "Invalid authentication credentials.",
+                "INVALID_CREDENTIALS");
+    }
+
     }
 
     @Override
@@ -55,7 +71,7 @@ public class ApiSecurityErrorHandler implements
     @Override
     public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response,
                                         AuthenticationException exception) throws IOException {
-        response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Basic realm=\"passwordguard\"");
+        response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer realm=\"passwordguard\"");
         writeProblem(request, response, HttpStatus.UNAUTHORIZED,
                 "Invalid authentication credentials.", "INVALID_CREDENTIALS");
     }

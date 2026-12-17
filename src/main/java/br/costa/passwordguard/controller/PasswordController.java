@@ -5,6 +5,8 @@ import br.costa.passwordguard.dto.response.PasswordResponseDto;
 import br.costa.passwordguard.service.password.PasswordService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,31 +20,43 @@ public class PasswordController {
 
     private final PasswordService passwordService;
 
-    @PostMapping("/register/{id}")
+    @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public PasswordResponseDto register(@RequestBody @Validated PasswordRequestDto passwordRequestDto,@PathVariable Integer id) {
+    public PasswordResponseDto register(@RequestBody @Validated PasswordRequestDto passwordRequestDto,
+                                        @AuthenticationPrincipal Jwt jwt) {
+        Integer id = Integer.valueOf(jwt.getSubject());
 
        return passwordService.create(passwordRequestDto, id);
     }
 
-    @GetMapping("/{id}")
+
+    @GetMapping()
     @ResponseStatus(HttpStatus.OK)
-    public List<PasswordResponseDto> findAll(@PathVariable Integer id) {
+    public List<PasswordResponseDto> findAll(@AuthenticationPrincipal Jwt jwt) {
+
+        Integer id = Integer.valueOf(jwt.getSubject());
+
         return passwordService.findAll(id);
     }
 
-    @PutMapping("/{userId}/{passwordId}")
+    @PutMapping("/{passwordId}")
     @ResponseStatus(HttpStatus.OK)
-    public PasswordResponseDto updatePassword(@PathVariable Integer userId,
+    public PasswordResponseDto updatePassword(@AuthenticationPrincipal Jwt jwt,
                                               @PathVariable Integer passwordId,
                                               @RequestBody @Validated PasswordRequestDto dto) {
+
+        Integer userId = Integer.valueOf(jwt.getSubject());
+
         return passwordService.updatePassword(userId, passwordId, dto);
     }
 
-    @DeleteMapping("/{userId}/{passwordId}")
+    @DeleteMapping("/{passwordId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deletePassword(@PathVariable Integer userId, @PathVariable Integer passwordId) {
-        passwordService.deletePassword(userId, passwordId);
+    public void deletePassword(@AuthenticationPrincipal Jwt jwt , @PathVariable Integer passwordId) {
+
+        Integer id = Integer.valueOf(jwt.getSubject());
+
+        passwordService.deletePassword(id, passwordId);
     }
 
 

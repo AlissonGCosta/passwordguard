@@ -128,7 +128,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         var problem = ApiErrorFactory.create(HttpStatus.UNAUTHORIZED,
                 "Invalid authentication credentials.", "INVALID_CREDENTIALS", path(request));
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .header(HttpHeaders.WWW_AUTHENTICATE, "Basic realm=\"passwordguard\"")
+                .header(HttpHeaders.WWW_AUTHENTICATE, "Bearer realm=\"passwordguard\"")
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .body(problem);
     }

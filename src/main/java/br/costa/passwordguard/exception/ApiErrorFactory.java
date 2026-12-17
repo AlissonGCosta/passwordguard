@@ -20,10 +20,9 @@ public final class ApiErrorFactory {
         return problem;
     }
 
-    // Security filters write directly to the response, outside the MVC converters.
     public static Map<String, Object> toMap(ProblemDetail problem) {
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("type", problem.getType().toString());
+        body.put("type", problem.getType() != null ? problem.getType().toString() : "about:blank");
         body.put("title", problem.getTitle());
         body.put("status", problem.getStatus());
         body.put("detail", problem.getDetail());

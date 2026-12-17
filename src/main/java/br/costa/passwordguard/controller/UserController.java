@@ -1,8 +1,8 @@
 package br.costa.passwordguard.controller;
 
-import br.costa.passwordguard.dto.request.UpdateUserPasswordRequestDto;
-import br.costa.passwordguard.dto.request.UpdateUserRequestDto;
-import br.costa.passwordguard.dto.request.UserRequestDto;
+import br.costa.passwordguard.dto.request.user.UpdateUserPasswordRequestDto;
+import br.costa.passwordguard.dto.request.user.UpdateUserRequestDto;
+import br.costa.passwordguard.dto.request.user.UserRequestDto;
 import br.costa.passwordguard.dto.response.UserResponse;
 import br.costa.passwordguard.service.user.UserService;
 import lombok.RequiredArgsConstructor;

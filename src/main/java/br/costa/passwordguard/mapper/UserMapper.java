@@ -1,8 +1,6 @@
 package br.costa.passwordguard.mapper;
 
-import br.costa.passwordguard.config.PasswordConfig;
-import br.costa.passwordguard.dto.request.PasswordRequestDto;
-import br.costa.passwordguard.dto.request.UserRequestDto;
+import br.costa.passwordguard.dto.request.user.UserRequestDto;
 import br.costa.passwordguard.dto.response.UserResponse;
 import br.costa.passwordguard.entity.UserEntity;
 import br.costa.passwordguard.entity.userenum.UserEnum;

@@ -1,4 +1,4 @@
-package br.costa.passwordguard.dto.request;
+package br.costa.passwordguard.dto.request.user;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

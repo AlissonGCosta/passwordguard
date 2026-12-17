@@ -23,17 +23,36 @@ class SecurityRegressionTests extends ApiTestSupport {
     }
 
     @Test
-    void regularUserCannotDeleteAnotherAccountByChangingTheUrl() throws Exception {
+    void legacyDeleteRouteCannotDeleteAnotherAccount() throws Exception {
         var caller = saveUser("account-deleter@example.test");
         var target = saveUser("protected-account@example.test");
 
         var result = mvc.perform(asUser(delete("/v1/users/{id}", target.getId()), caller)).andReturn();
 
         assertAll(
-                () -> assertEquals(403, result.getResponse().getStatus(),
-                        "A user must not be allowed to delete another account."),
+                () -> assertEquals(405, result.getResponse().getStatus(),
+                        "The removed delete route must reject the request."),
+                () -> assertTrue(userRepository.existsById(caller.getId()),
+                        "The caller account must be preserved."),
                 () -> assertTrue(userRepository.existsById(target.getId()),
                         "The other account must be preserved.")
+        );
+    }
+
+    @Test
+    void clientSuppliedIdCannotRedirectDeletionAwayFromTheJwtOwner() throws Exception {
+        var caller = saveUser("jwt-delete-owner@example.test");
+        var target = saveUser("query-id-target@example.test");
+
+        var result = mvc.perform(asUser(delete("/v1/users")
+                .queryParam("id", target.getId().toString()), caller)).andReturn();
+
+        assertAll(
+                () -> assertEquals(204, result.getResponse().getStatus()),
+                () -> assertFalse(userRepository.existsById(caller.getId()),
+                        "Only the account identified by the JWT must be deleted."),
+                () -> assertTrue(userRepository.existsById(target.getId()),
+                        "A client-supplied id must not select another account.")
         );
     }
 

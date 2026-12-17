@@ -11,11 +11,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class UserDeletionTests extends ApiTestSupport {
 
     @Test
-    void deletesOnlyTheRequestedUserAndReturnsNoContent() throws Exception {
+    void deletesOnlyTheUserIdentifiedByTheJwtAndReturnsNoContent() throws Exception {
         var user = saveUser("delete@example.test");
         var other = saveUser("keep@example.test");
 
-        mvc.perform(asUser(delete("/v1/users/{id}", user.getId()), user))
+        mvc.perform(asUser(delete("/v1/users"), user))
                 .andExpect(status().isNoContent())
                 .andExpect(content().string(""));
 
@@ -29,7 +29,7 @@ class UserDeletionTests extends ApiTestSupport {
         String token = tokenFor(user);
         userRepository.deleteById(user.getId());
 
-        mvc.perform(delete("/v1/users/{id}", user.getId())
+        mvc.perform(delete("/v1/users")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("RESOURCE_NOT_FOUND"));
@@ -40,7 +40,7 @@ class UserDeletionTests extends ApiTestSupport {
         var user = saveUser("with-vault@example.test");
         var password = savePassword(user, "Synthetic entry", "SyntheticVaultValue");
 
-        mvc.perform(asUser(delete("/v1/users/{id}", user.getId()), user))
+        mvc.perform(asUser(delete("/v1/users"), user))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("USER_HAS_PASSWORDS"));
 
@@ -52,7 +52,7 @@ class UserDeletionTests extends ApiTestSupport {
     void rejectsDeletionWithoutAuthenticationAndPreservesUser() throws Exception {
         var user = saveUser("anonymous-delete@example.test");
 
-        mvc.perform(delete("/v1/users/{id}", user.getId()))
+        mvc.perform(delete("/v1/users"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("AUTHENTICATION_REQUIRED"));
 

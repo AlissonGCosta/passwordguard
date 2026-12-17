@@ -30,7 +30,7 @@ class SecurityApiTests extends ApiTestSupport {
             "POST,/v1/passwords/register",
             "PUT,/v1/users",
             "PATCH,/v1/users/password",
-            "DELETE,/v1/users/1",
+            "DELETE,/v1/users",
             "PUT,/v1/passwords/1",
             "DELETE,/v1/passwords/1"
     })

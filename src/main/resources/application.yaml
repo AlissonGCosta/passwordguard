@@ -2,4 +2,4 @@ spring:
   application:
     name: passwordguard
   profiles:
-    default: dev
+    default: postgres

@@ -16,17 +16,17 @@ public class PasswordEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer  id;
 
-    @Column(nullable = false, name = "title_password")
+
     private String titlePassword;
 
-    @Column
+
     private String observation;
 
-    @Column(nullable = false, columnDefinition = "TEXT")
+    @Column(columnDefinition = "TEXT")
     private String password;
 
     @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false, referencedColumnName = "id")
+    @JoinColumn(name = "user_id", nullable = false)
     private UserEntity userEntity;
 
 

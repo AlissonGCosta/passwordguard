@@ -21,22 +21,22 @@ public class UserEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(name = "full_name", nullable = false)
+
     private String fullName;
 
-    @Column(nullable = false, unique = true)
+
     private String email;
 
-    @Column(nullable = false)
+
     private String password;
 
-    @Column(nullable = false, name = "user_role")
+    @Enumerated(EnumType.ORDINAL)
     private UserEnum userRole;
 
-    @Column(nullable = false, name = "created_at")
+
     private Instant createdAt;
 
-    @Column(nullable = false, name = "updated_at")
+
     private Instant updatedAt;
 
     @OneToMany(mappedBy = "userEntity")

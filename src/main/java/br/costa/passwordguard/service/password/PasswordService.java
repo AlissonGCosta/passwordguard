@@ -52,6 +52,24 @@ public class PasswordService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<PasswordResponseDto> showFindAll(Integer id){
+
+        if(!userRepository.existsById(id)) {
+            throw new ResourceNotFoundException("User");
+        }
+
+        return findAll(id).stream().map(
+                password -> new PasswordResponseDto(
+                        password.id(),
+                        password.titlePassword(),
+                        password.observation(),
+                        encriptPass.decrypt(password.password())
+                )
+        ).toList();
+
+    }
+
     @Transactional
     public PasswordResponseDto updatePassword(Integer userId, Integer passwordId, PasswordRequestDto dto) {
 

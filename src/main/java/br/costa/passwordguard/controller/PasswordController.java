@@ -39,6 +39,15 @@ public class PasswordController {
         return passwordService.findAll(id);
     }
 
+    @GetMapping("/show")
+    @ResponseStatus(HttpStatus.OK)
+    public List<PasswordResponseDto> showFindAll(@AuthenticationPrincipal Jwt jwt) {
+
+        Integer id = Integer.valueOf(jwt.getSubject());
+
+        return passwordService.showFindAll(id);
+    }
+
     @PutMapping("/{passwordId}")
     @ResponseStatus(HttpStatus.OK)
     public PasswordResponseDto updatePassword(@AuthenticationPrincipal Jwt jwt,
